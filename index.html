@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>GoldCheck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap">
+<style>
+/* Layout: one phone-first column of three tap-only steps; the offer lives in a bar pinned to the bottom */
+:root {
+  --bg: #f1f2f5;
+  --surface: #ffffff;
+  --ink: #12161f;
+  --muted: #5f6775;
+  --line: #dde0e6;
+  --brass: #b0811f;
+  --brass-ink: #ffffff;
+  --brass-soft: #f6edd8;
+  --good: #1f7a4d;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1017; --surface: #161b25; --ink: #eceff4; --muted: #9ca4b3; --line: #283040;
+  --brass: #e3b553; --brass-ink: #1a1407; --brass-soft: #2a2414; --good: #4cc38a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1017; --surface: #161b25; --ink: #eceff4; --muted: #9ca4b3; --line: #283040;
+  --brass: #e3b553; --brass-ink: #1a1407; --brass-soft: #2a2414; --good: #4cc38a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 520px; margin: 0 auto; padding-block: 18px 150px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 38px; height: 38px; border-radius: 11px; background: var(--brass); color: var(--brass-ink);
+  display: grid; place-items: center; font: 800 1.15rem var(--display); flex: none; }
+.shop { font: 800 1.2rem var(--display); line-height: 1.1; overflow-wrap: anywhere; }
+.by { font-size: 0.78rem; color: var(--muted); }
+.langs { display: flex; gap: 6px; overflow-x: auto; margin-top: -8px; }
+.langs button { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 12px; font: 600 0.85rem var(--body); cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.gear { background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 8px 10px; font: 600 0.78rem var(--body); cursor: pointer; flex: none; }
+
+.hero h1 { font: 800 1.9rem/1.08 var(--display); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+.hero p { margin: 6px 0 0; color: var(--muted); }
+.live { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.78rem; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.live.on .dot { background: var(--good); }
+
+.step { display: flex; flex-direction: column; gap: 10px; }
+.step-h { display: flex; align-items: baseline; gap: 10px; }
+.num { font: 600 0.75rem var(--mono); color: var(--brass); }
+.step-h h2 { font: 700 1.05rem var(--body); margin: 0; }
+.hint { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 4px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; color: var(--ink); font: 600 0.85rem var(--body); }
+.swatch { width: 26px; height: 26px; border-radius: 50%; }
+.tile[aria-pressed="true"], .chip[aria-pressed="true"] { border-color: var(--brass); background: var(--brass-soft); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer;
+  color: var(--ink); font: 700 1rem var(--body); display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.chip small { font: 500 0.72rem var(--mono); color: var(--muted); }
+
+.weigh { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.dial { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 8px; }
+.pm { height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font: 700 1.5rem var(--body); cursor: pointer; }
+.wval { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
+.wval input { width: 100%; max-width: 150px; text-align: center; border: 0; background: transparent; color: var(--ink);
+  font: 800 2.4rem var(--display); font-variant-numeric: tabular-nums; padding: 0; min-width: 0; }
+.units { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.units button { border: 0; border-radius: 10px; padding: 8px; background: var(--bg); color: var(--muted); font: 600 0.85rem var(--body); cursor: pointer; }
+.units button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.presets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.presets button { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 500 0.82rem var(--body); cursor: pointer; }
+
+.basket { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; }
+.basket li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.basket li:last-child { border-bottom: 0; }
+.basket ul { list-style: none; margin: 0; padding: 0; }
+.basket .v, .total .v { font: 600 0.95rem var(--mono); font-variant-numeric: tabular-nums; }
+.basket button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 2px 6px; }
+.add { border: 2px dashed var(--line); background: transparent; color: var(--ink); border-radius: 14px; padding: 12px; font: 600 0.92rem var(--body); cursor: pointer; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(0,0,0,0.08);
+  padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bar .lbl { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.bar .amt { font: 800 2rem/1 var(--display); color: var(--brass); font-variant-numeric: tabular-nums; }
+.bar .math { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.cta { background: var(--brass); color: var(--brass-ink); border: 0; border-radius: 14px; padding: 15px 18px; font: 700 1rem var(--body); cursor: pointer; flex: none; }
+
+dialog { border: 0; border-radius: 20px; background: var(--surface); color: var(--ink); padding: 0; width: min(520px, calc(100vw - 24px)); max-height: 88vh; }
+dialog::backdrop { background: rgba(8, 11, 17, 0.55); }
+.dlg { padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.dlg h2 { font: 800 1.3rem var(--display); margin: 0; }
+.dlg h3 { font: 700 0.75rem var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 4px 0 0; }
+label { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; font-weight: 600; color: var(--muted); min-width: 0; }
+input.f { font: 500 1.05rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 13px; width: 100%; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: flex; gap: 10px; }
+.actions button { flex: 1; }
+.plain { background: var(--bg); color: var(--ink); border: 0; border-radius: 14px; padding: 15px; font: 600 1rem var(--body); cursor: pointer; }
+.note { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.done { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.check { width: 56px; height: 56px; border-radius: 50%; background: var(--good); color: #fff; display: grid; place-items: center; font: 800 1.6rem var(--body); }
+.phone { font: 600 1.1rem var(--mono); user-select: all; }
+
+button:focus-visible, input:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+@media (max-width: 380px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } .bar .amt { font-size: 1.6rem; } }
+@media (prefers-reduced-motion: no-preference) { .tile, .chip, .cta { transition: transform .12s, border-color .12s; } .tile:active, .chip:active, .cta:active { transform: scale(0.97); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">G</div>
+      <div><div class="shop" id="shopName">Your Shop Name</div><div class="by">GoldCheck</div></div>
+    </div>
+    <button class="gear" id="openSettings" type="button">Shop settings</button>
+  </header>
+  <div class="langs" id="langs" role="group" aria-label="Language"></div>
+
+  <section class="hero">
+    <h1 data-i="title"></h1>
+    <p data-i="sub"></p>
+    <div class="live" id="live"><span class="dot"></span><span id="asof"></span></div>
+  </section>
+
+  <section class="step">
+    <div class="step-h"><span class="num">1</span><h2 data-i="s1"></h2></div>
+    <div class="tiles" id="metals"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-h"><span class="num">2</span><h2 data-i="s2"></h2></div>
+    <div class="chips" id="stamps"></div>
+    <p class="hint" id="stampHint"></p>
+  </section>
+
+  <section class="step">
+    <div class="step-h"><span class="num">3</span><h2 data-i="s3"></h2></div>
+    <div class="weigh">
+      <div class="dial">
+        <button class="pm" id="minus" type="button" aria-label="Less weight">−</button>
+        <div class="wval"><input id="weight" type="number" inputmode="decimal" min="0" step="0.5" value="10" aria-label="Weight"></div>
+        <button class="pm" id="plus" type="button" aria-label="More weight">+</button>
+      </div>
+      <div class="units" id="units"></div>
+      <p class="hint" data-i="noscale"></p>
+      <div class="presets" id="presets"></div>
+    </div>
+  </section>
+
+  <div class="basket" id="basket" hidden><ul id="items"></ul></div>
+  <button class="add" id="addItem" type="button" data-i="add"></button>
+  <p class="note" data-i="note"></p>
+</div>
+
+<div class="bar" role="region" aria-label="Your offer">
+  <div class="bar-in">
+    <div aria-live="polite">
+      <div class="lbl" id="barLbl">We pay up to</div>
+      <div class="amt" id="amt">$0</div>
+      <div class="math" id="math"></div>
+    </div>
+    <button class="cta" id="openBook" type="button" data-i="book"></button>
+  </div>
+</div>
+
+<dialog id="book">
+  <form class="dlg" id="bookForm">
+    <div id="bookFields" style="display:flex;flex-direction:column;gap:14px">
+      <h2 data-i="bookH"></h2>
+      <p class="note" id="bookSum"></p>
+      <label><span data-i="name"></span> <input class="f" id="cname" required autocomplete="name"></label>
+      <label><span data-i="phone"></span> <input class="f" id="cphone" required type="tel" autocomplete="tel" placeholder="(718) 555-0123"></label>
+      <h3 data-i="day"></h3>
+      <div class="chips" id="days"></div>
+      <h3 data-i="time"></h3>
+      <div class="chips" id="times"></div>
+      <div class="actions">
+        <button class="plain" type="button" id="closeBook" data-i="back"></button>
+        <button class="cta" type="submit" data-i="bookIt"></button>
+      </div>
+    </div>
+    <div class="done" id="booked" hidden></div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg" id="setForm">
+    <h2>Shop settings</h2>
+    <label>Shop name <input class="f" id="sName"></label>
+    <div class="grid2">
+      <label>Shop phone <input class="f" id="sPhone" type="tel"></label>
+      <label>Hours <input class="f" id="sHours"></label>
+    </div>
+    <h3>Payout, % of melt value</h3>
+    <div class="grid2" id="payoutFields"></div>
+    <h3>Spot price, $ per troy oz</h3>
+    <p class="note">On the live site these update by themselves. In this demo you can type them.</p>
+    <div class="grid2" id="spotFields"></div>
+    <div class="actions">
+      <button class="plain" value="cancel" type="submit">Cancel</button>
+      <button class="cta" value="save" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  const G_PER_OZT = 31.1034768, G_PER_DWT = 1.55517384;
+  const T = {
+    en: { label: "English", loc: "en-US",
+      title: "What's your gold worth today?", sub: "Three taps. Real cash offer. No sign-up.",
+      s1: "What metal is it?", s2: "What's stamped on it?", s3: "How much does it weigh?",
+      noscale: "No scale? Tap what you have and we'll guess:", add: "+ Add this piece, then price another",
+      note: "We test and weigh every piece in front of you before we pay. No obligation.",
+      pay: "We pay up to", pieces: "{n} pieces, up to", book: "Book a visit",
+      bookH: "Come get your cash", name: "Your name", phone: "Mobile number", day: "Pick a day", time: "Pick a time",
+      back: "Back", bookIt: "Book it", sum: "Estimated offer {amt}. Bring your items and a photo ID.",
+      today: "Today", tomorrow: "Tomorrow", seeYou: "See you {when}, {name}!", at: "{time} at {shop}. Your offer: up to {amt}.",
+      q: "Questions? Call the shop:", demo: "Demo: on the live site the shop gets this booking by text right away.", done: "Done",
+      sample: "Sample prices from Fri, Nov 27", live: "Live gold price",
+      units: ["Grams", "Pennyweight", "Troy oz"], metals: ["Gold", "Silver", "Platinum", "Palladium"],
+      silver: ["Sterling", "Coin", "Silver", "Fine"],
+      hints: ["Look inside the ring or next to the clasp. You'll see something like 14K or 585.", "Most silver jewelry says 925 or STERLING.", "Platinum is stamped PT950, PLAT or PT900.", "Palladium is stamped PD950 or PALL."],
+      presets: ["Ring", "Earrings", "Pendant", "Thin chain", "Thick chain", "Bracelet", "Watch band"] },
+    es: { label: "Español", loc: "es-US",
+      title: "¿Cuánto vale tu oro hoy?", sub: "Tres toques. Oferta real en efectivo. Sin registrarte.",
+      s1: "¿Qué metal es?", s2: "¿Qué dice el sello?", s3: "¿Cuánto pesa?",
+      noscale: "¿No tienes báscula? Toca lo que tienes y lo calculamos:", add: "+ Agregar esta pieza y cotizar otra",
+      note: "Probamos y pesamos cada pieza frente a ti antes de pagar. Sin compromiso.",
+      pay: "Pagamos hasta", pieces: "{n} piezas, hasta", book: "Reservar visita",
+      bookH: "Ven por tu dinero", name: "Tu nombre", phone: "Número de celular", day: "Elige el día", time: "Elige la hora",
+      back: "Atrás", bookIt: "Reservar", sum: "Oferta estimada: {amt}. Trae tus piezas y una identificación con foto.",
+      today: "Hoy", tomorrow: "Mañana", seeYou: "¡Nos vemos {when}, {name}!", at: "{time} en {shop}. Tu oferta: hasta {amt}.",
+      q: "¿Preguntas? Llama a la tienda:", demo: "Demo: en el sitio real, la tienda recibe esta reserva por mensaje de texto al instante.", done: "Listo",
+      sample: "Precios de muestra del viernes 27 de nov.", live: "Precio del oro en vivo",
+      units: ["Gramos", "Pennyweight", "Onza troy"], metals: ["Oro", "Plata", "Platino", "Paladio"],
+      silver: ["Esterlina", "Moneda", "Plata", "Fina"],
+      hints: ["Mira dentro del anillo o junto al broche. Verás algo como 14K o 585.", "La mayoría de la plata dice 925 o STERLING.", "El platino tiene el sello PT950, PLAT o PT900.", "El paladio tiene el sello PD950 o PALL."],
+      presets: ["Anillo", "Aretes", "Dije", "Cadena fina", "Cadena gruesa", "Pulsera", "Correa de reloj"] },
+    ru: { label: "Русский", loc: "ru-RU",
+      title: "Сколько стоит ваше золото сегодня?", sub: "Три касания. Реальная цена. Без регистрации.",
+      s1: "Какой это металл?", s2: "Какая проба на изделии?", s3: "Сколько весит?",
+      noscale: "Нет весов? Выберите изделие, и мы прикинем вес:", add: "+ Добавить изделие и оценить ещё одно",
+      note: "Мы проверяем и взвешиваем каждое изделие при вас. Ни к чему не обязывает.",
+      pay: "Заплатим до", pieces: "Изделий: {n}, до", book: "Записаться",
+      bookH: "Приходите за деньгами", name: "Ваше имя", phone: "Мобильный номер", day: "Выберите день", time: "Выберите время",
+      back: "Назад", bookIt: "Записаться", sum: "Примерная сумма: {amt}. Возьмите изделия и документ с фото.",
+      today: "Сегодня", tomorrow: "Завтра", seeYou: "До встречи: {when}, {name}!", at: "{time}, {shop}. Ваша сумма: до {amt}.",
+      q: "Вопросы? Позвоните в магазин:", demo: "Демо: на рабочем сайте магазин сразу получит эту запись по SMS.", done: "Готово",
+      sample: "Пример цен на пт, 27 ноября", live: "Цена золота онлайн",
+      units: ["Граммы", "Пеннивейт", "Тр. унции"], metals: ["Золото", "Серебро", "Платина", "Палладий"],
+      silver: ["Стерлинг", "Монетное", "Серебро", "Чистое"],
+      hints: ["Посмотрите внутри кольца или у замка. Там будет клеймо вроде 14K или 585.", "На серебре обычно стоит 925 или STERLING.", "На платине клеймо PT950, PLAT или PT900.", "На палладии клеймо PD950 или PALL."],
+      presets: ["Кольцо", "Серьги", "Кулон", "Тонкая цепочка", "Толстая цепь", "Браслет", "Браслет часов"] },
+    zh: { label: "中文", loc: "zh-CN",
+      title: "您的黄金今天值多少钱？", sub: "点三下。真实现金报价。无需注册。",
+      s1: "是什么金属？", s2: "上面印的是什么？", s3: "有多重？",
+      noscale: "没有秤？点选您的首饰，我们帮您估算：", add: "+ 添加这件，再估另一件",
+      note: "付款前我们会当面检测和称重每一件。无任何义务。",
+      pay: "最高支付", pieces: "{n} 件，最高", book: "预约到店",
+      bookH: "来店领取现金", name: "您的姓名", phone: "手机号码", day: "选择日期", time: "选择时间",
+      back: "返回", bookIt: "确认预约", sum: "预估报价 {amt}。请携带首饰和带照片的身份证件。",
+      today: "今天", tomorrow: "明天", seeYou: "{name}，{when}见！", at: "{time}，{shop}。您的报价：最高 {amt}。",
+      q: "有问题？请致电本店：", demo: "演示：正式网站上，店家会立即收到这条预约短信。", done: "完成",
+      sample: "示例价格：11月27日（周五）", live: "实时金价",
+      units: ["克", "英钱", "金衡盎司"], metals: ["黄金", "白银", "铂金", "钯金"],
+      silver: ["标准银", "币银", "银", "足银"],
+      hints: ["看戒指内侧或扣环旁边，会有 14K 或 585 之类的印记。", "大多数银饰印有 925 或 STERLING。", "铂金印有 PT950、PLAT 或 PT900。", "钯金印有 PD950 或 PALL。"],
+      presets: ["戒指", "耳环", "吊坠", "细链", "粗链", "手链", "表带"] }
+  };
+  const METAL_KEYS = ["XAU", "XAG", "XPT", "XPD"];
+  const METALS = {
+    XAU: { color: "linear-gradient(135deg,#f3d27a,#b8862a)", def: 1,
+      stamps: [["10K", "417", .417], ["14K", "585", .583], ["18K", "750", .750], ["22K", "916", .916], ["24K", "999", .999]] },
+    XAG: { color: "linear-gradient(135deg,#eef1f5,#9aa3ad)", def: 0,
+      stamps: [[0, "925", .925], [1, "900", .900], [2, "800", .800], [3, "999", .999]] },
+    XPT: { color: "linear-gradient(135deg,#e4e7ea,#7d8792)", def: 0,
+      stamps: [["PT950", "950", .950], ["PT900", "900", .900], ["PT850", "850", .850]] },
+    XPD: { color: "linear-gradient(135deg,#d9dde2,#6f7883)", def: 0,
+      stamps: [["PD950", "950", .950], ["PD500", "500", .500]] }
+  };
+  const PRESET_G = [3, 2, 4, 6, 25, 15, 40];
+  // Sample prices: market levels reported Fri Nov 27, 2026. The live site replaces them from GoldAPI.
+  const DEFAULTS = {
+    shop: { name: "Your Shop Name", phone: "(718) 555-0100", hours: "Mon–Sat 10am–6pm" },
+    payout: { XAU: 70, XAG: 60, XPT: 65, XPD: 60 },
+    spot: { XAU: 3643.03, XAG: 43.75, XPT: 1331.70, XPD: 894.11 },
+    asof: null
+  };
+  const KEY = "goldcheck-settings-v1", LKEY = "goldcheck-lang";
+  let S = JSON.parse(JSON.stringify(DEFAULTS)), live = null;
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) S = Object.assign(S, saved); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  let lang = "en";
+  try { lang = localStorage.getItem(LKEY) || ""; } catch (e) {}
+  if (!T[lang]) { const nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = T[nav] ? nav : "en"; }
+  const t = (k, vars) => { let s = T[lang][k]; if (vars) for (const v in vars) s = s.replace("{" + v + "}", vars[v]); return s; };
+
+  const $ = id => document.getElementById(id);
+  const usd = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 100 ? 2 : 0 });
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  let metal = "XAU", stampIdx = 1, unit = "g"; const items = [];
+  const pressGroup = (box, i) => [...box.children].forEach((c, j) => c.setAttribute("aria-pressed", String(i === j)));
+  const metalName = k => T[lang].metals[METAL_KEYS.indexOf(k)];
+  const stampName = (k, i) => { const n = METALS[k].stamps[i][0]; return typeof n === "number" ? T[lang].silver[n] : n; };
+
+  function renderLangs() {
+    const box = $("langs"); box.textContent = "";
+    Object.keys(T).forEach(k => {
+      const b = el("button", null, T[k].label); b.type = "button"; b.lang = k;
+      b.onclick = () => { lang = k; try { localStorage.setItem(LKEY, k); } catch (e) {} renderAll(); };
+      box.append(b);
+    });
+    pressGroup(box, Object.keys(T).indexOf(lang));
+  }
+  function renderStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i]").forEach(n => { n.textContent = t(n.dataset.i); });
+  }
+  function renderMetals() {
+    const box = $("metals"); box.textContent = "";
+    METAL_KEYS.forEach(k => {
+      const b = el("button", "tile"); b.type = "button";
+      const sw = el("span", "swatch"); sw.style.background = METALS[k].color;
+      b.append(sw, el("span", null, metalName(k)));
+      b.onclick = () => { metal = k; stampIdx = METALS[k].def; renderMetals(); };
+      box.append(b);
+    });
+    pressGroup(box, METAL_KEYS.indexOf(metal));
+    renderStamps();
+  }
+  function renderStamps() {
+    const box = $("stamps"); box.textContent = "";
+    METALS[metal].stamps.forEach(([, code], i) => {
+      const b = el("button", "chip"); b.type = "button";
+      b.append(el("span", null, stampName(metal, i)), el("small", null, code));
+      b.onclick = () => { stampIdx = i; pressGroup(box, i); calc(); };
+      box.append(b);
+    });
+    pressGroup(box, stampIdx);
+    $("stampHint").textContent = T[lang].hints[METAL_KEYS.indexOf(metal)];
+    calc();
+  }
+  const factor = () => unit === "g" ? 1 : unit === "dwt" ? G_PER_DWT : G_PER_OZT;
+  const grams = () => (parseFloat($("weight").value) || 0) * factor();
+  function renderUnits() {
+    const box = $("units"); box.textContent = "";
+    ["g", "dwt", "ozt"].forEach((u, i) => {
+      const b = el("button", null, T[lang].units[i]); b.type = "button";
+      b.onclick = () => { const g = grams(); unit = u; $("weight").value = +(g / factor()).toFixed(2); renderUnits(); calc(); };
+      box.append(b);
+    });
+    pressGroup(box, ["g", "dwt", "ozt"].indexOf(unit));
+  }
+  function renderPresets() {
+    const box = $("presets"); box.textContent = "";
+    PRESET_G.forEach((g, i) => {
+      const b = el("button", null, `${T[lang].presets[i]} ~${g}g`); b.type = "button";
+      b.onclick = () => { $("weight").value = +(g / factor()).toFixed(2); calc(); };
+      box.append(b);
+    });
+  }
+  function stepW(dir) {
+    const s = unit === "ozt" ? 0.05 : 0.5;
+    $("weight").value = +Math.max(0, (parseFloat($("weight").value) || 0) + dir * s).toFixed(2); calc();
+  }
+  $("minus").onclick = () => stepW(-1); $("plus").onclick = () => stepW(1);
+  $("weight").addEventListener("input", calc);
+
+  function current() {
+    const purity = METALS[metal].stamps[stampIdx][2];
+    const g = grams(), offer = g * purity * (S.spot[metal] / G_PER_OZT) * S.payout[metal] / 100;
+    return { offer, g, metal, stampIdx };
+  }
+  const label = it => `${stampName(it.metal, it.stampIdx)} · ${metalName(it.metal)} · ${+it.g.toFixed(1)} g`;
+  const total = () => items.reduce((s, it) => s + it.offer, 0);
+  function calc() {
+    const c = current();
+    $("barLbl").textContent = items.length ? t("pieces", { n: items.length + 1 }) : t("pay");
+    $("amt").textContent = usd(total() + c.offer);
+    $("math").textContent = label(c);
+  }
+  function renderItems() {
+    const ul = $("items"); ul.textContent = "";
+    items.forEach((it, i) => {
+      const li = el("li"); const x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label", "Remove");
+      x.onclick = () => { items.splice(i, 1); renderItems(); };
+      li.append(el("span", null, label(it)), el("span", "v", usd(it.offer)), x); ul.append(li);
+    });
+    $("basket").hidden = !items.length; calc();
+  }
+  $("addItem").onclick = () => { const c = current(); if (c.offer > 0) { items.push(c); renderItems(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+
+  function renderTop() {
+    $("shopName").textContent = S.shop.name;
+    $("asof").textContent = live ? `${t("live")} · ${new Date(live).toLocaleString(T[lang].loc, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : (S.asof || t("sample"));
+    $("live").classList.toggle("on", !!live);
+  }
+
+  // Booking
+  let day = 0, time = 0;
+  const TIMES = [10, 11, 12, 13, 14, 15, 16, 17];
+  const fmtTime = h => new Date(2026, 0, 1, h).toLocaleTimeString(T[lang].loc, { hour: "numeric", minute: lang === "en" ? undefined : "2-digit" });
+  function dayList() {
+    const out = [];
+    for (let i = 0; out.length < 5; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() === 0) continue;
+      out.push([i === 0 ? t("today") : i === 1 ? t("tomorrow") : d.toLocaleDateString(T[lang].loc, { weekday: "short" }), d.toLocaleDateString(T[lang].loc, { month: "short", day: "numeric" }), i]);
+    }
+    return out;
+  }
+  function renderBook() {
+    const dbox = $("days"), tbox = $("times"); dbox.textContent = ""; tbox.textContent = "";
+    dayList().forEach(([a, b], i) => { const c = el("button", "chip"); c.type = "button"; c.append(el("span", null, a), el("small", null, b)); c.onclick = () => { day = i; pressGroup(dbox, i); }; dbox.append(c); });
+    TIMES.forEach((h, i) => { const c = el("button", "chip", fmtTime(h)); c.type = "button"; c.onclick = () => { time = i; pressGroup(tbox, i); }; tbox.append(c); });
+    pressGroup(dbox, day); pressGroup(tbox, time);
+    $("bookSum").textContent = t("sum", { amt: $("amt").textContent });
+  }
+  $("openBook").onclick = () => { renderBook(); $("bookFields").hidden = false; $("booked").hidden = true; $("book").showModal(); };
+  $("closeBook").onclick = () => $("book").close();
+  $("bookForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const [a, b, offset] = dayList()[day];
+    const when = offset <= 1 ? a.toLocaleLowerCase(T[lang].loc) : `${a}, ${b}`;
+    const box = $("booked"); box.textContent = "";
+    const close = el("button", "cta", t("done")); close.type = "button"; close.onclick = () => $("book").close();
+    box.append(el("div", "check", "✓"), el("h2", null, t("seeYou", { when, name: $("cname").value.trim().split(" ")[0] })),
+      el("p", "note", t("at", { time: fmtTime(TIMES[time]), shop: S.shop.name, amt: $("amt").textContent })),
+      el("p", "note", t("q")), el("div", "phone", S.shop.phone), el("p", "note", t("demo")), close);
+    $("bookFields").hidden = true; box.hidden = false;
+  });
+
+  // Shop settings (owner only, English)
+  function fillSettings() {
+    $("sName").value = S.shop.name; $("sPhone").value = S.shop.phone; $("sHours").value = S.shop.hours;
+    const pf = $("payoutFields"), sf = $("spotFields"); pf.textContent = ""; sf.textContent = "";
+    METAL_KEYS.forEach((k, idx) => {
+      [[pf, "payout", "1"], [sf, "spot", "0.01"]].forEach(([box, obj, st]) => {
+        const l = el("label", null, T.en.metals[idx]); const i = el("input", "f"); i.type = "number"; i.step = st; i.min = "0"; i.id = `${obj}-${k}`; i.value = S[obj][k];
+        l.append(i); box.append(l);
+      });
+    });
+  }
+  $("openSettings").onclick = () => { fillSettings(); $("settings").showModal(); };
+  $("setForm").addEventListener("submit", e => {
+    if (!e.submitter || e.submitter.value !== "save") return;
+    S.shop = { name: $("sName").value.trim() || DEFAULTS.shop.name, phone: $("sPhone").value, hours: $("sHours").value };
+    let changed = false;
+    METAL_KEYS.forEach(k => {
+      S.payout[k] = parseFloat($(`payout-${k}`).value) || 0;
+      const v = parseFloat($(`spot-${k}`).value) || 0; if (v !== S.spot[k]) changed = true; S.spot[k] = v;
+    });
+    if (changed) S.asof = "Prices set by shop " + new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    save(); renderTop(); calc();
+  });
+
+  function renderAll() { renderLangs(); renderStatic(); renderTop(); renderUnits(); renderPresets(); renderMetals(); renderItems(); }
+
+  // Live prices when deployed with the /api/spot function
+  fetch("api/spot").then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.XAU) return;
+    METAL_KEYS.forEach(k => { if (d[k]) S.spot[k] = d[k]; });
+    live = d.updated || new Date().toISOString();
+    renderTop(); calc();
+  }).catch(() => {});
+
+  renderAll();
+})();
+</script>
+
+</body></html>
